@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Mudanzas Edyta London | Premier Removals Service',
     short_name: 'Mudanzas Edyta',
-    description: 'London\'s premier removals service with 10+ years experience. Professional, bilingual, fully insured. Get instant quote!',
+    description: 'London\'s premier removals service with 10+ years experience. Professional, bilingual, with goods-in-transit insurance. Get instant quote!',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

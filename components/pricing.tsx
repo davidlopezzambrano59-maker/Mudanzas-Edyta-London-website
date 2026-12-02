@@ -178,7 +178,7 @@ export function Pricing() {
               <div>✅ Professional, DBS-checked driver</div>
               <div>✅ Fuel costs within London</div>
               <div>✅ Basic moving equipment (straps, blankets, dollies)</div>
-              <div>✅ Standard insurance coverage</div>
+              <div>✅ Goods-in-transit insurance</div>
             </div>
             <div className="space-y-2">
               <div>✅ No hidden fees or charges</div>

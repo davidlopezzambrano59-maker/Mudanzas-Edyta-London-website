@@ -43,7 +43,7 @@ export default function SiteFooter() {
             </div>
             <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.9rem', lineHeight: '1.6' }}>
               Edyta Removals has been providing high-quality flat removal services for over 8 years. 
-              Professional, reliable, and fully insured moving solutions across London.
+              Professional, reliable moving solutions with goods-in-transit insurance across London.
             </p>
           </div>
 

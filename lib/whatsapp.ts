@@ -67,7 +67,7 @@ export function generateWhatsAppURL(
   message += `• DBS-checked, friendly team\n`;
   message += `• Bilingual service (EN/ES)\n`;
   message += `• Same-day options available\n`;
-  message += `• Fully insured & reliable\n\n`;
+  message += `• Goods-in-transit insurance & reliable\n\n`;
   message += `"Lift on the way" 🚀`;
   
   const encodedMessage = encodeURIComponent(message);

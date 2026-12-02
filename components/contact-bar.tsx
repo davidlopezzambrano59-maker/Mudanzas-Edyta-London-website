@@ -127,7 +127,7 @@ export function ContactBar() {
                   <span className="text-xl">🛡️</span>
                 </div>
                 <div>
-                  <h4 className="font-semibold mb-1">Fully Insured & DBS Checked</h4>
+                  <h4 className="font-semibold mb-1">Goods-in-transit insurance & DBS Checked</h4>
                   <p className="text-sm opacity-90">Complete peace of mind for your valuable items</p>
                 </div>
               </div>

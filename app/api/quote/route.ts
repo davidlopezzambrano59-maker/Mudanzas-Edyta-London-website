@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
             <ul style="color: #2d5a2d; margin: 0; padding-left: 20px;">
               <li>Professional, DBS-checked team</li>
               <li>All equipment & protection materials</li>
-              <li>Fully insured service</li>
+              <li>Goods-in-transit insurance</li>
               <li>No hidden fees or surprises</li>
               <li>Same-day availability</li>
             </ul>

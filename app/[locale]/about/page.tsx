@@ -18,7 +18,7 @@ export default function AboutPage() {
     {
       icon: Shield,
       title: 'Trust & Reliability',
-      description: 'Fully insured, DBS-checked team you can trust with your most valuable possessions.'
+      description: 'DBS-checked team with goods-in-transit insurance you can trust with your most valuable possessions.'
     },
     {
       icon: Globe,

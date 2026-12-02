@@ -38,7 +38,7 @@ This is what gets sent when a customer uses the quote calculator and books via W
 • DBS-checked, friendly team  
 • Bilingual service (EN/ES)  
 • Same-day options available  
-• Fully insured & reliable
+• Goods-in-transit insurance & reliable
 
 "Lift on the way" 🚀
 

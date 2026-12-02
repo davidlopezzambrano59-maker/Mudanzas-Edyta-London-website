@@ -28,8 +28,8 @@ export default function HomePage() {
             <p className="text-gray-600">English and Spanish speaking professionals</p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow-md">
-            <h3 className="text-xl font-semibold mb-3">Fully Insured</h3>
-            <p className="text-gray-600">Complete protection for your belongings</p>
+            <h3 className="text-xl font-semibold mb-3">Goods-in-transit insurance</h3>
+            <p className="text-gray-600">Goods-in-transit insurance for your belongings while we move them</p>
           </div>
         </div>
       </div>

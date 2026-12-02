@@ -18,7 +18,7 @@ export function Hero() {
   const features = [
     "10+ years experience",
     "DBS-checked team", 
-    "Fully insured",
+    "Goods-in-transit insurance",
     "Bilingual service",
     "Same-day availability"
   ];

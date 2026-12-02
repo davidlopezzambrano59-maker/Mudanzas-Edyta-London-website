@@ -18,7 +18,7 @@ export function ServicesGrid() {
       href: '/services/home-removals',
       color: 'text-blue-600',
       bgColor: 'bg-blue-50 border-blue-200',
-      features: ['Free packing materials', 'Furniture protection', 'Insurance included']
+      features: ['Free packing materials', 'Furniture protection', 'Goods-in-transit insurance']
     },
     {
       icon: Building2,

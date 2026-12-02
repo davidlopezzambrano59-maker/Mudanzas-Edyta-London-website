@@ -269,8 +269,8 @@ export function QuoteForm() {
         
         <div className="text-center bg-blue-50 rounded-xl p-6 border border-blue-200">
           <div className="text-3xl mb-2">🛡️</div>
-          <h3 className="font-bold text-lg mb-2">Fully Insured</h3>
-          <p className="text-sm text-gray-600">Comprehensive insurance coverage for your peace of mind</p>
+          <h3 className="font-bold text-lg mb-2">Goods-in-transit insurance</h3>
+          <p className="text-sm text-gray-600">Goods-in-transit insurance for your belongings while we move them</p>
         </div>
         
         <div className="text-center bg-yellow-50 rounded-xl p-6 border border-yellow-200">

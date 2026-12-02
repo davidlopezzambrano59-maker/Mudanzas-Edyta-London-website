@@ -282,7 +282,7 @@ export function QuoteCalculator({ showTitle = true, className = "" }: QuoteCalcu
               <ul className="text-sm text-gray-600 space-y-1">
                 <li>✅ Professional, DBS-checked team</li>
                 <li>✅ All equipment & protection materials</li>
-                <li>✅ Fully insured service</li>
+                <li>✅ Goods-in-transit insurance</li>
                 <li>✅ No hidden fees or surprises</li>
                 <li>✅ Same-day availability</li>
               </ul>

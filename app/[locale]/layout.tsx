@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ['latin'] });
 
 export const metadata = {
   title: 'Mudanzas Edyta London | Premier Removals Service | Lift on the way',
-  description: 'London\'s premier removals service with 10+ years experience. Professional, bilingual (EN/ES), fully insured. Same-day availability. Get instant quote!',
+  description: 'London\'s premier removals service with 10+ years experience. Professional, bilingual (EN/ES), with goods-in-transit insurance. Same-day availability. Get instant quote!',
 };
 
 export default async function LocaleLayout({

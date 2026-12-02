@@ -77,7 +77,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 text-center">
             {[
               { icon: "⭐", text: "10+ Years Experience" },
-              { icon: "🛡️", text: "Fully Insured" },
+              { icon: "🛡️", text: "Goods-in-transit insurance" },
               { icon: "✅", text: "DBS Checked" },
               { icon: "🌍", text: "Bilingual Service" },
               { icon: "⚡", text: "Same Day Available" },
