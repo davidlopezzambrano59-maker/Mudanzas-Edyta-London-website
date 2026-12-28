@@ -441,7 +441,7 @@
                         <div class="input-group">
                             <label>⏰ Estimated Hours</label>
                             <input type="number" id="hours" value="2" min="1" max="12" onchange="calculateQuote()">
-                            <small style="color: #666; margin-top: 5px; display: block;">2-hour minimum applies</small>
+                            <small style="color: #666; margin-top: 5px; display: block;">2-hour minimum applies. Include time for dismantling or assembling furniture; most moves with assembly run over 2 hours.</small>
                         </div>
                         
                         <div class="input-group">
@@ -467,17 +467,6 @@
                                 <option value="2">2 hours packing (+£50/worker)</option>
                                 <option value="3">3 hours packing (+£75/worker)</option>
                                 <option value="4">4+ hours packing (+£100/worker)</option>
-                            </select>
-                        </div>
-                        
-                        <div class="input-group">
-                            <label>🔧 Assembly Service</label>
-                            <select id="assemblyService" onchange="calculateQuote()">
-                                <option value="0">No assembly service</option>
-                                <option value="1">1 hour assembly (+£25/worker)</option>
-                                <option value="2">2 hours assembly (+£50/worker)</option>
-                                <option value="3">3 hours assembly (+£75/worker)</option>
-                                <option value="4">4+ hours assembly (+£100/worker)</option>
                             </select>
                         </div>
                     </div>
