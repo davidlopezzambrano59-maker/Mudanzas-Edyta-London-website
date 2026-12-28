@@ -1910,6 +1910,25 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             window.open(url, '_blank');
         }
         
+        // ==================== LEAD LOG (Google Sheet) ====================
+        // Fire-and-forget copy of each booking request to a private Google Sheet.
+        // Never blocks or breaks the WhatsApp flow: any failure is swallowed.
+        const LEAD_LOG_URL = 'https://script.google.com/macros/s/AKfycbygCBH_oZLxBerl-3zw6dLsv2Pf6RxgemIJJqBpaMKoQJu6OtendZPVt2P-X4aUF1RuVQ/exec';
+        const LEAD_LOG_TOKEN = 'g4AEntWaZtZNo5Ebcj7uU6a9';
+
+        function logLeadToSheet(payload) {
+            try {
+                if (!LEAD_LOG_URL || LEAD_LOG_URL.indexOf('PASTE_') === 0) return;
+                fetch(LEAD_LOG_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(Object.assign({ token: LEAD_LOG_TOKEN }, payload))
+                }).catch(function () {});
+            } catch (e) { /* ignore */ }
+        }
+
         function submitBooking() {
             const quote = window.currentQuote;
             if (!quote) {
@@ -1971,6 +1990,17 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             message += `✅ *PLEASE CONFIRM THIS BOOKING*\n\n`;
             message += `"Lift on the way" 🚀`;
             
+            // Log the lead to the Google Sheet (non-blocking, failure-safe)
+            logLeadToSheet({
+                name, email, phone, moveDate, preferredTime, propertyType, additionalInfo,
+                pickup: quote.pickup, destination: quote.destination, miles: quote.miles,
+                vanRate: quote.vanSize, loaders: quote.loaders, hours: quote.hours,
+                billableHours: quote.billableHours, packingHours: quote.packingService,
+                assemblyHours: quote.assemblyService, moveTime: quote.moveTime,
+                extraStops: quote.extraStops, routeCharges: quote.routeCharges,
+                total: quote.total
+            });
+
             // Send via WhatsApp
             const url = `https://wa.me/447456507570?text=${encodeURIComponent(message)}`;
             window.open(url, '_blank');
