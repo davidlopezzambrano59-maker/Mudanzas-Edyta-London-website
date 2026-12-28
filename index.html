@@ -1369,6 +1369,10 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             }
         }
         
+        // Charges added to quotes (TfL rates; congestion charge rose from £15 to £18 on 2 Jan 2026)
+        const CONGESTION_CHARGE = 18;
+        const TUNNEL_CHARGE = 6.50;
+
         function calculateQuote(route = null, { inCCZ = false, usesTunnel = false } = {}, calculatedMiles = null) {
             // Get all form elements
             const vanSize = parseInt(document.getElementById('vanSize')?.value || 45);
@@ -1435,8 +1439,8 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             const extraStopRate = 10;
             const packingRate = 25;
             const assemblyRate = 25;
-            const congestionCharge = 15;
-            const tunnelCharge = 6.50;
+            const congestionCharge = CONGESTION_CHARGE;
+            const tunnelCharge = TUNNEL_CHARGE;
             const eveningSurcharge = 0.20; // 20%
             
             // Base calculations
@@ -1467,15 +1471,11 @@ Our experienced movers handle each job efficiently, so your move is completed qu
                     routeDetails.push('Blackwall/Silvertown Tunnel');
                 }
             } else {
-                // Fallback: use postcode-based estimation when no route data
+                // Fallback (no route available): only the congestion charge is estimated, from the
+                // postcodes. The tunnel charge is added only when a chosen route really uses a tunnel.
                 if (isCentralLondon(pickup) || isCentralLondon(destination)) {
                     routeCharges += congestionCharge;
                     routeDetails.push('Central London Congestion Charge (estimated)');
-                }
-                
-                if (requiresTunnel(pickup, destination)) {
-                    routeCharges += tunnelCharge;
-                    routeDetails.push('Blackwall/Silvertown Tunnel (estimated)');
                 }
             }
             
@@ -1538,7 +1538,7 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             
             if (quote.routeCharges > 0) {
                 quote.routeDetails.forEach(detail => {
-                    const charge = detail.includes('Congestion') ? 15 : 6.50;
+                    const charge = detail.includes('Congestion') ? CONGESTION_CHARGE : TUNNEL_CHARGE;
                     html += `<div><span>${detail}:</span><span>£${charge}</span></div>`;
                 });
             }
@@ -1565,14 +1565,6 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             return /^(EC[1-4][A-Z]?|WC[12][A-Z]?|W1[A-Z]?|SW1[A-Z]?|SE1|E1[A-Z]?|N1[A-Z]?)$/.test(outwardCode(address));
         }
         
-        function requiresTunnel(pickup, destination) {
-            // Blackwall/Silvertown link north-east London with south-east London
-            const northEast = /^(E\d|IG|RM)/;
-            const southEast = /^(SE|BR|DA)/;
-            const p = outwardCode(pickup), d = outwardCode(destination);
-            return (northEast.test(p) && southEast.test(d)) || (southEast.test(p) && northEast.test(d));
-        }
-
         // ==================== ACTUAL ROUTE ANALYSIS FUNCTIONS ====================
         
         function displayRouteInfo(result, miles, selectedRouteIndex = 0) {
@@ -1679,17 +1671,12 @@ Our experienced movers handle each job efficiently, so your move is completed qu
         }
         
         function analyzeSurcharges(route) {
-            // Google sometimes puts "Congestion/Toll" hints in route warnings
-            const warnings = (route.warnings || []).join(' ').toLowerCase();
-            const inCCZ = /congestion|congestion charge/.test(warnings);
-
-            // Scan step instructions for tunnel names
-            const stepText = route.legs.flatMap(l =>
-                l.steps.map(s => (s.html_instructions || '').replace(/<[^>]+>/g,'').toLowerCase())
-            ).join(' ');
-            const usesTunnel = /blackwall tunnel|silvertown tunnel/.test(stepText);
-
-            return { inCCZ, usesTunnel };
+            // Congestion charge: pickup or drop-off inside the zone, or the chosen route drives through it.
+            // Tunnel charge: only if the chosen route goes through the Blackwall or Silvertown tunnel.
+            return {
+                inCCZ: routePassesThroughCongestionZone(route),
+                usesTunnel: routeUsesTunnels(route)
+            };
         }
         
         function selectOptimalRoute(routes) {
@@ -1708,13 +1695,13 @@ Our experienced movers handle each job efficiently, so your move is completed qu
                 
                 // Check congestion charge
                 if (routePassesThroughCongestionZone(route)) {
-                    routeCost += 15; // £15 congestion charge
+                    routeCost += CONGESTION_CHARGE;
                     charges.push('Congestion Zone');
                 }
                 
                 // Check tunnel charges
                 if (routeUsesTunnels(route)) {
-                    routeCost += 6.50; // £6.50 tunnel charge
+                    routeCost += TUNNEL_CHARGE;
                     charges.push('Tunnel');
                 }
                 
@@ -1742,41 +1729,90 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             return bestRoute;
         }
         
+        // Approximate outline of the Central London Congestion Charge zone (lat, lng), clockwise from Marble Arch.
+        // Drawn from the boundary roads (Park Lane, Marylebone/Euston/Pentonville Rd, City Rd, Commercial St,
+        // Tower Bridge, Elephant & Castle, Kennington Lane, Vauxhall Bridge Rd). It is an estimate (a few hundred
+        // metres of error at the edges), not TfL's official boundary.
+        const CCZ_POLYGON = [
+            [51.5136, -0.1586], [51.5200, -0.1685], [51.5225, -0.1570], [51.5237, -0.1440],
+            [51.5255, -0.1355], [51.5290, -0.1255], [51.5322, -0.1055], [51.5256, -0.0877],
+            [51.5230, -0.0770], [51.5140, -0.0700], [51.5062, -0.0745], [51.4945, -0.0845],
+            [51.4950, -0.1005], [51.4880, -0.1180], [51.4860, -0.1265], [51.4900, -0.1340],
+            [51.4960, -0.1440], [51.5027, -0.1527]
+        ];
+
+        function latLngOf(p) {
+            return { lat: typeof p.lat === 'function' ? p.lat() : p.lat, lng: typeof p.lng === 'function' ? p.lng() : p.lng };
+        }
+
+        function pointInPolygon(lat, lng, poly) {
+            let inside = false;
+            for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                const yi = poly[i][0], xi = poly[i][1], yj = poly[j][0], xj = poly[j][1];
+                if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside;
+            }
+            return inside;
+        }
+
+        function metresBetween(a, b) {
+            const R = 6371000, rad = Math.PI / 180;
+            const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+            const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+            return 2 * R * Math.asin(Math.sqrt(h));
+        }
+
+        // Shrink the outline slightly so driving along the (free) boundary roads is not counted as entering the zone.
+        function insetPolygon(poly, fraction) {
+            const cLat = poly.reduce((t, p) => t + p[0], 0) / poly.length;
+            const cLng = poly.reduce((t, p) => t + p[1], 0) / poly.length;
+            return poly.map(p => [cLat + (p[0] - cLat) * (1 - fraction), cLng + (p[1] - cLng) * (1 - fraction)]);
+        }
+        const CCZ_POLYGON_INNER = insetPolygon(CCZ_POLYGON, 0.06);
+
+        function routePointsOf(route) {
+            const pts = [];
+            route.legs.forEach(leg => {
+                (leg.steps || []).forEach(step => {
+                    if (step.path && step.path.length) step.path.forEach(p => pts.push(latLngOf(p)));
+                    else { pts.push(latLngOf(step.start_location)); pts.push(latLngOf(step.end_location)); }
+                });
+            });
+            return pts;
+        }
+
         function routePassesThroughCongestionZone(route) {
-            // Central London Congestion Charge Zone boundaries (approximate)
-            const congestionZone = {
-                north: 51.5290,  // Euston Road
-                south: 51.4947,  // Elephant & Castle
-                east: -0.0760,   // Tower Bridge
-                west: -0.1690    // Hyde Park Corner
-            };
-            
-            // Check if any part of the route passes through the congestion zone
-            for (let leg of route.legs) {
-                for (let step of leg.steps) {
-                    const lat = step.start_location.lat();
-                    const lng = step.start_location.lng();
-                    
-                    if (lat >= congestionZone.south && lat <= congestionZone.north &&
-                        lng >= congestionZone.west && lng <= congestionZone.east) {
-                        console.log('Route passes through congestion zone');
-                        return true;
+            if (!route || !route.legs || !route.legs.length) return false;
+            const first = route.legs[0], last = route.legs[route.legs.length - 1];
+
+            // 1) Pickup or drop-off address inside the zone
+            const start = latLngOf(first.start_location), end = latLngOf(last.end_location);
+            if (pointInPolygon(start.lat, start.lng, CCZ_POLYGON) || pointInPolygon(end.lat, end.lng, CCZ_POLYGON)) return true;
+
+            // 2) Route drives through the zone: at least ~250 m continuously inside the shrunken outline
+            const pts = routePointsOf(route);
+            let run = 0;
+            for (let i = 1; i < pts.length; i++) {
+                const a = pts[i - 1], b = pts[i];
+                const segLen = metresBetween(a, b);
+                const n = Math.max(1, Math.ceil(segLen / 75));
+                for (let k = 1; k <= n; k++) {
+                    const lat = a.lat + (b.lat - a.lat) * k / n, lng = a.lng + (b.lng - a.lng) * k / n;
+                    if (pointInPolygon(lat, lng, CCZ_POLYGON_INNER)) {
+                        run += segLen / n;
+                        if (run >= 250) return true;
+                    } else {
+                        run = 0;
                     }
                 }
             }
-            
-            console.log('Route does not pass through congestion zone');
             return false;
         }
         
         function routeUsesTunnels(route) {
             // Check route summary and steps for tunnel usage
-            const routeSummary = route.summary.toLowerCase();
-            const tunnelKeywords = [
-                'blackwall tunnel', 'blackwall', 
-                'silvertown tunnel', 'silvertown',
-                'rotherhithe tunnel', 'rotherhithe'
-            ];
+            const routeSummary = (route.summary || '').toLowerCase();
+            // Only the charged tunnels. (Rotherhithe Tunnel is free; bare "Blackwall"/"Silvertown" also match street names.)
+            const tunnelKeywords = ['blackwall tunnel', 'silvertown tunnel'];
             
             // Check route summary
             if (tunnelKeywords.some(keyword => routeSummary.includes(keyword))) {
@@ -1787,7 +1823,7 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             // Check individual steps for tunnel references
             for (let leg of route.legs) {
                 for (let step of leg.steps) {
-                    const instruction = step.instructions.toLowerCase();
+                    const instruction = ((step.instructions || step.html_instructions || '') + '').replace(/<[^>]+>/g, '').toLowerCase();
                     if (tunnelKeywords.some(keyword => instruction.includes(keyword))) {
                         console.log('Route uses tunnel (found in instructions):', instruction);
                         return true;
