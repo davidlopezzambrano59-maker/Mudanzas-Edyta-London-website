@@ -440,7 +440,7 @@
                         
                         <div class="input-group">
                             <label>⏰ Estimated Hours</label>
-                            <input type="number" id="hours" value="2" min="1" max="12" onchange="calculateQuote()">
+                            <input type="number" id="hours" value="2" min="1" max="12" oninput="calculateQuote()" onchange="calculateQuote()">
                             <small style="color: #666; margin-top: 5px; display: block;">2-hour minimum applies. Include time for dismantling or assembling furniture; most moves with assembly run over 2 hours.</small>
                         </div>
                         
@@ -1493,6 +1493,9 @@ Our experienced movers handle each job efficiently, so your move is completed qu
                 routeCharges, routeDetails, total, pickup, destination,
                 baseHourly, subtotal
             };
+
+            // Keep the booking form summary in step with the latest quote
+            if (typeof updateBookingSummary === 'function') updateBookingSummary();
         }
         
         function updateBreakdown(quote) {
