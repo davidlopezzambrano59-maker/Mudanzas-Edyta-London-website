@@ -1391,6 +1391,17 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             const pickup = document.getElementById('pickupAddress')?.value || '';
             const destination = document.getElementById('destinationAddress')?.value || '';
             
+            // Remember the real route result for these addresses, so changing hours/loaders/etc.
+            // reuses it instead of falling back to a postcode guess (which can add phantom charges).
+            const routeKey = pickup.trim().toLowerCase() + '|' + destination.trim().toLowerCase();
+            if (route) {
+                window.lastRouteState = { key: routeKey, route, inCCZ, usesTunnel };
+            } else if (window.lastRouteState && window.lastRouteState.key === routeKey) {
+                route = window.lastRouteState.route;
+                inCCZ = window.lastRouteState.inCCZ;
+                usesTunnel = window.lastRouteState.usesTunnel;
+            }
+            
             // Count extra stops
             const extraStops = document.querySelectorAll('.extra-stop input').length;
             
@@ -1540,21 +1551,26 @@ Our experienced movers handle each job efficiently, so your move is completed qu
             totalEl.textContent = `£${quote.total.toFixed(2)}`;
         }
         
+        // Fallback guesses (only used when no real route is available). They read the
+        // postcode's outward code (e.g. SW19, EC2N) instead of matching loose text.
+        function outwardCode(address) {
+            const a = (address || '').toUpperCase();
+            let m = a.match(/\b([A-Z]{1,2}\d[A-Z\d]?)\s*\d[A-Z]{2}\b/); // full postcode
+            if (!m) m = a.match(/\b([A-Z]{1,2}\d{1,2}[A-Z]?)\b/);         // partial, e.g. "SW19"
+            return m ? m[1] : '';
+        }
+
         function isCentralLondon(address) {
-            const centralPostcodes = ['WC', 'EC', 'W1', 'SW1', 'SE1', 'E1'];
-            return centralPostcodes.some(code => address.toUpperCase().includes(code));
+            // Approximate congestion-charge zone: EC1-4, WC1-2, W1, SW1, SE1, E1, N1 (not SW10-SW20 etc.)
+            return /^(EC[1-4][A-Z]?|WC[12][A-Z]?|W1[A-Z]?|SW1[A-Z]?|SE1|E1[A-Z]?|N1[A-Z]?)$/.test(outwardCode(address));
         }
         
         function requiresTunnel(pickup, destination) {
-            const northSide = ['N', 'E', 'EN', 'IG'];
-            const southSide = ['SE', 'SW', 'CR', 'BR', 'DA', 'TN'];
-            
-            const pickupNorth = northSide.some(code => pickup.toUpperCase().includes(code));
-            const pickupSouth = southSide.some(code => pickup.toUpperCase().includes(code));
-            const destNorth = northSide.some(code => destination.toUpperCase().includes(code));
-            const destSouth = southSide.some(code => destination.toUpperCase().includes(code));
-            
-            return (pickupNorth && destSouth) || (pickupSouth && destNorth);
+            // Blackwall/Silvertown link north-east London with south-east London
+            const northEast = /^(E\d|IG|RM)/;
+            const southEast = /^(SE|BR|DA)/;
+            const p = outwardCode(pickup), d = outwardCode(destination);
+            return (northEast.test(p) && southEast.test(d)) || (southEast.test(p) && northEast.test(d));
         }
 
         // ==================== ACTUAL ROUTE ANALYSIS FUNCTIONS ====================
